@@ -1,10 +1,16 @@
-﻿# Poe2Inventory
+# Poe2Inventory
 
-[Download v0.9.2](https://github.com/misternay/Poe2Inventory/releases/download/v0.9.2/Poe2Inventory-v0.9.2.zip) · [คู่มือภาษาไทย](README.th.md) · [Releases and checksums](https://github.com/misternay/Poe2Inventory/releases)
+[Download v0.9.3](https://github.com/misternay/Poe2Inventory/releases/download/v0.9.3/Poe2Inventory-v0.9.3.zip) · [คู่มือภาษาไทย](README.th.md) · [Releases and checksums](https://github.com/misternay/Poe2Inventory/releases)
 
 Preview and sort your Path of Exile 2 inventory or stash by item type. Pin items in place and choose where each group starts.
 
 > **Sort controls your mouse and clicks in the game.** Start with low-value items. Leave the mouse alone during sorting. Press **Esc** to stop and check whether an item is still on the cursor. Review the game's rules before using automation.
+
+## Install with GameHelper 3.1.0 or later
+
+Before the first upgrade, close GameHelper and copy layout.json from the plugin folder into config/ if no copy exists there. Alternatively, extract this ZIP over the old folder and enable the plugin once to migrate automatically. Future DLL updates preserve config/.
+
+Open **Settings → Plugins → Add from GitHub** and paste https://github.com/misternay/Poe2Inventory . Choose **Use DLL**, confirm and enable the plugin. For later releases use **Check for updates → Update**.
 
 ## Install on Windows x64
 

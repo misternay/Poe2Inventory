@@ -120,7 +120,7 @@ public sealed partial class Poe2InventoryCore:PCore<InventorySettings>
 
     public override void DrawSettings()
     {
-        ImGui.TextColored(Mint,"Poe2Inventory v0.9.2");
+        ImGui.TextColored(Mint,"Poe2Inventory v0.9.3");
         ImGui.Checkbox("Show inventory planner",ref show);
         ImGui.TextWrapped(status);
     }
@@ -220,7 +220,7 @@ public sealed partial class Poe2InventoryCore:PCore<InventorySettings>
         catch(Exception error){Stop("UI error: "+error.GetType().Name);}
         finally
         {
-            string diagnostic=$"v0.9.2 | stash={stash} {(stash?stashInfo:"")} | {status} | locked={locked.Count} | {message} | pending={requestedAt!=0} | queue={actions.Count}";
+            string diagnostic=$"v0.9.3 | stash={stash} {(stash?stashInfo:"")} | {status} | locked={locked.Count} | {message} | pending={requestedAt!=0} | queue={actions.Count}";
             if(previous!=diagnostic)
             {
                 previous=diagnostic;

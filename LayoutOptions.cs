@@ -11,11 +11,14 @@ public sealed partial class Poe2InventoryCore
     private record LayoutOptions(LayoutMode Mode,bool Right,bool Bottom,bool Vertical,string Priority,
         float StashX=0,float StashY=0,float QuadX=0,float QuadY=0);
     private Vector2 stashOffset,quadOffset;
-    private string LayoutPath=>Path.Combine(DllDirectory,"layout.json");
+    private string LayoutPath=>Path.Combine(DllDirectory,"config","layout.json");
     private void LoadLayout()
     {
         try
         {
+            Directory.CreateDirectory(Path.Combine(DllDirectory,"config"));
+            var legacy=Path.Combine(DllDirectory,"layout.json");
+            if(!File.Exists(LayoutPath) && File.Exists(legacy)) File.Copy(legacy,LayoutPath);
             if(!File.Exists(LayoutPath))return;
             var options=JsonSerializer.Deserialize<LayoutOptions>(File.ReadAllText(LayoutPath));
             if(options==null || !Enum.IsDefined(options.Mode))return;
@@ -34,6 +37,7 @@ public sealed partial class Poe2InventoryCore
         try
         {
             var options=new LayoutOptions(mode,rightEdge,bottomEdge,columns,priority,stashOffset.X,stashOffset.Y,quadOffset.X,quadOffset.Y);
+            Directory.CreateDirectory(Path.Combine(DllDirectory,"config"));
             File.WriteAllText(LayoutPath+".tmp",JsonSerializer.Serialize(options));
             File.Move(LayoutPath+".tmp",LayoutPath,true);
             saveFailed=false;

@@ -1,10 +1,16 @@
-﻿# Poe2Inventory
+# Poe2Inventory
 
-[ดาวน์โหลด v0.9.2](https://github.com/misternay/Poe2Inventory/releases/download/v0.9.2/Poe2Inventory-v0.9.2.zip) · [English](README.md)
+[ดาวน์โหลด v0.9.3](https://github.com/misternay/Poe2Inventory/releases/download/v0.9.3/Poe2Inventory-v0.9.3.zip) · [English](README.md)
 
 จัดของตามประเภทในกระเป๋าและคลังของ Path of Exile 2 เลือกมุมเริ่มจัด ล็อกของที่อยากเก็บไว้ที่เดิม และดูตัวอย่างก่อนย้ายได้
 
 > **Sort จะขยับเมาส์และคลิกในเกมอัตโนมัติ** ควรตรวจสอบกฎของเกมก่อนใช้ ลองกับของมูลค่าต่ำก่อน ระหว่างจัดให้ปล่อยเมาส์ไว้ กด **Esc** เพื่อหยุด แล้วตรวจว่ามีของติดเคอร์เซอร์หรือไม่
+
+## ติดตั้งผ่าน GameHelper 3.1.0 ขึ้นไป
+
+ก่อนอัปเดตครั้งแรก ปิด GameHelper แล้วคัดลอก layout.json ในโฟลเดอร์ปลั๊กอินไปไว้ใน config/ ถ้ายังไม่มีไฟล์นั้น หรือแตก ZIP รุ่นนี้ทับของเดิมแล้วเปิดปลั๊กอินหนึ่งครั้งเพื่อย้ายค่าอัตโนมัติ ครั้งต่อไปตัวอัปเดตจะเก็บ config/ ไว้ให้
+
+เปิด **Settings → Plugins → Add from GitHub** วาง https://github.com/misternay/Poe2Inventory แล้วเลือก **Use DLL** ยืนยันและเปิดปลั๊กอิน ครั้งต่อไปเลือก **Check for updates → Update**
 
 ## ติดตั้งบน Windows x64
 
