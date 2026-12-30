@@ -1,6 +1,6 @@
 # Poe2Inventory
 
-[Download v0.9.3](https://github.com/misternay/Poe2Inventory/releases/download/v0.9.3/Poe2Inventory-v0.9.3.zip) · [คู่มือภาษาไทย](README.th.md) · [Releases and checksums](https://github.com/misternay/Poe2Inventory/releases)
+[Download v0.9.4](https://github.com/misternay/Poe2Inventory/releases/download/v0.9.4/Poe2Inventory-v0.9.4.zip) · [คู่มือภาษาไทย](README.th.md) · [Releases and checksums](https://github.com/misternay/Poe2Inventory/releases) · [MIT License](LICENSE)
 
 Preview and sort your Path of Exile 2 inventory or stash by item type. Pin items in place and choose where each group starts.
 

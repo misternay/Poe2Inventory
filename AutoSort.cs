@@ -145,9 +145,13 @@ public sealed partial class Poe2InventoryCore
     {
         if(!PanelOpen()){message="Open inventory only";return;}
         var listBefore=activeList;
-        status=Scan();
+        scan = Scan();
         if(stash && activeList!=listBefore){message="Tab changed. Check plan first.";return;}
-        if(!status.Contains("free cells")){message=status;return;}
+        if (!scan.Ready)
+        {
+            message = scan.Text;
+            return;
+        }
         if(remaining==0 && plan!=null){message="Already grouped";return;}
         if(stash || calibration!=2 || bounds!=Core.Process.WindowArea)
         {

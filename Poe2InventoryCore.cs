@@ -14,6 +14,7 @@ namespace Poe2Inventory;
 public sealed class InventorySettings:IPSettings {}
 public sealed partial class Poe2InventoryCore:PCore<InventorySettings>
 {
+    private static readonly string PluginVersion = typeof(Poe2InventoryCore).Assembly.GetName().Version!.ToString(3);
     private bool show=false;
     private bool stash;
     private bool showTarget;
@@ -78,6 +79,7 @@ public sealed partial class Poe2InventoryCore:PCore<InventorySettings>
         stash=left;
         showTarget=false;
         activeList=0;
+        scan = new("Updating");
         items.Clear();
         plan=null;
         next=null;
@@ -111,18 +113,27 @@ public sealed partial class Poe2InventoryCore:PCore<InventorySettings>
     private List<Piece>? plan;
 
     private int width,height;
-    private string status="Waiting for character";
+    private readonly record struct ScanResult(string Text, bool Ready = false);
+    private ScanResult scan = new("Waiting for character");
     private string previous="";
     private static readonly ConstructorInfo? CreateItem=typeof(Item).GetConstructor(
         BindingFlags.Instance|BindingFlags.Public|BindingFlags.NonPublic,null,[typeof(nint)],null);
-    public override void OnEnable(bool isGameOpened){show=false;refresh=0;requestedAt=0;message="";LoadLayout();}
+    public override void OnEnable(bool isGameOpened)
+    {
+        show = false;
+        refresh = 0;
+        requestedAt = 0;
+        message = "";
+        scan = new("Waiting for character");
+        LoadLayout();
+    }
     public override void OnDisable(){Stop("Disabled");calibration=0;items.Clear();locked.Clear();plan=null;previous="";}
 
     public override void DrawSettings()
     {
-        ImGui.TextColored(Mint,"Poe2Inventory v0.9.3");
+        ImGui.TextColored(Mint, $"Poe2Inventory v{PluginVersion}");
         ImGui.Checkbox("Show inventory planner",ref show);
-        ImGui.TextWrapped(status);
+        ImGui.TextWrapped(scan.Text);
     }
     private static bool Read<T>(nint address,out T value) where T:unmanaged
     {
@@ -148,11 +159,11 @@ public sealed partial class Poe2InventoryCore:PCore<InventorySettings>
             if(row.InventoryId==(int)inventory && Read(row.InventoryPtr0,out InventoryStruct bag))return bag;
         return null;
     }
-    private string Scan()
+    private ScanResult Scan()
     {
-        if(ActiveBag() is not {} bag)return stash?"Waiting for visible normal or quad stash":"Waiting for main inventory";
+        if(ActiveBag() is not {} bag)return new(stash ? "Waiting for visible normal or quad stash" : "Waiting for main inventory");
         if(stash && !Planner.IsStash(bag.TotalBoxes.X,bag.TotalBoxes.Y))
-            return $"Unsupported stash {bag.TotalBoxes.X} x {bag.TotalBoxes.Y}";
+            return new($"Unsupported stash {bag.TotalBoxes.X} x {bag.TotalBoxes.Y}");
         if(activeList!=bag.ItemList.First)
         {
             if(stash){tabLocks.Clear();showTarget=false;message="";}
@@ -164,11 +175,11 @@ public sealed partial class Poe2InventoryCore:PCore<InventorySettings>
         }
         int w=bag.TotalBoxes.X,h=bag.TotalBoxes.Y;
         if(w is <1 or >24 || h is <1 or >24 || bag.ItemList.TotalElements(8)!=w*h)
-            return $"Unexpected grid {w} x {h}";
+            return new($"Unexpected grid {w} x {h}");
         var cells=new Dictionary<nint,List<int>>();
         for(int i=0;i<w*h;i++)
         {
-            if(!Read(bag.ItemList.First+i*8,out nint slot))return "Reading slots...";
+            if(!Read(bag.ItemList.First+i*8,out nint slot))return new("Reading slots...");
             if(slot==0)continue;
             if(!cells.TryGetValue(slot,out var indexes))cells[slot]=indexes=[];
             indexes.Add(i);
@@ -176,32 +187,32 @@ public sealed partial class Poe2InventoryCore:PCore<InventorySettings>
         var snapshot=new List<Piece>();
         foreach(var (slot,indexes) in cells)
         {
-            if(!Read(slot,out InventoryItemStruct entry)||entry.Item==0)return "Updating items...";
+            if(!Read(slot,out InventoryItemStruct entry)||entry.Item==0)return new("Updating items...");
             int x=indexes[0]%w,y=indexes[0]/w;
             int dx=indexes.Max(i=>i%w)-x+1,dy=indexes.Last()/w-y+1;
-            if(dx*dy!=indexes.Count || indexes.Any(i=>i%w<x))return "Updating grid...";
+            if(dx*dy!=indexes.Count || indexes.Any(i=>i%w<x))return new("Updating grid...");
             var path=items.FirstOrDefault(i=>i.Id==entry.Item)?.Path;
             if(path==null && CreateItem?.Invoke([entry.Item]) is Item entity)path=entity.Path;
-            if(string.IsNullOrEmpty(path))return "Waiting for item metadata";
+            if(string.IsNullOrEmpty(path))return new("Waiting for item metadata");
             snapshot.Add(new Piece(entry.Item,path,x,y,dx,dy));
         }
-        if(snapshot.Select(i=>i.Id).Distinct().Count()!=snapshot.Count)return "Updating grid...";
+        if(snapshot.Select(i=>i.Id).Distinct().Count()!=snapshot.Count)return new("Updating grid...");
         // Keep the landing instruction visible while an item is on the cursor.
         if(snapshot.Count==items.Count-1 && Environment.TickCount64<holdUntil && heldStep is {} prior)
         {
             if(snapshot.All(items.Contains) && !snapshot.Any(i=>i.Id==prior.From.Id))
-                return $"Place {prior.From.Group} at {prior.To.Cell}";
+                return new($"Place {prior.From.Group} at {prior.To.Cell}");
             if(prior.ReturnTo is {} displaced && snapshot.Contains(prior.To)
                 && !snapshot.Any(i=>i.Id==displaced.Id) && snapshot.All(i=>i==prior.To || items.Contains(i)))
-                return $"Place {displaced.Group} at {displaced.Cell}";
+                return new($"Place {displaced.Group} at {displaced.Cell}");
         }
-        if(stash && items.SequenceEqual(snapshot) && refresh!=0 && status.Contains("free cells"))return status;
+        if(stash && items.SequenceEqual(snapshot) && refresh!=0 && scan.Ready)return scan;
         width=w;
         height=h;
         items=snapshot;
         locked.RemoveWhere(id=>!items.Any(i=>i.Id==id));
         Replan();
-        return $"{w} x {h}    /    {items.Count} items    /    {w*h-items.Sum(i=>i.W*i.H)} free cells";
+        return new($"{w} x {h}    /    {items.Count} items    /    {w*h-items.Sum(i=>i.W*i.H)} free cells", Ready: true);
     }
     [DllImport("user32.dll")]
     private static extern nint GetForegroundWindow();
@@ -220,7 +231,7 @@ public sealed partial class Poe2InventoryCore:PCore<InventorySettings>
         catch(Exception error){Stop("UI error: "+error.GetType().Name);}
         finally
         {
-            string diagnostic=$"v0.9.3 | stash={stash} {(stash?stashInfo:"")} | {status} | locked={locked.Count} | {message} | pending={requestedAt!=0} | queue={actions.Count}";
+            string diagnostic=$"v{PluginVersion} | stash={stash} {(stash?stashInfo:"")} | {scan.Text} | locked={locked.Count} | {message} | pending={requestedAt!=0} | queue={actions.Count}";
             if(previous!=diagnostic)
             {
                 previous=diagnostic;
@@ -242,15 +253,15 @@ public sealed partial class Poe2InventoryCore:PCore<InventorySettings>
         if(!show && !PanelOpen())return;
         if(actions.Count==0 && requestedAt==0 && Environment.TickCount64>=refresh)
         {
-            if(!stash || refresh==0){plan=null;next=null;status="Updating";}
+            if(!stash || refresh==0){plan=null;next=null;scan = new("Updating");}
             refresh=Environment.TickCount64+450;
-            try{status=Scan();}
-            catch(Exception e){status="Inventory unavailable: "+e.GetType().Name;}
+            try{scan = Scan();}
+            catch(Exception e){scan = new("Inventory unavailable: " + e.GetType().Name);}
         }
-        if(!status.Contains("free cells"))plan=null;
-        if(!stash || status.Contains("free cells") || actions.Count>0)DrawSortButton();
+        if(!scan.Ready)plan=null;
+        if(!stash || scan.Ready || actions.Count>0)DrawSortButton();
         else if(PanelOpen())
-            ImGui.GetForegroundDrawList().AddText(ActivePanel.Position+new Vector2(16,54),0xff80dbff,status);
+            ImGui.GetForegroundDrawList().AddText(ActivePanel.Position+new Vector2(16,54),0xff80dbff,scan.Text);
         if(!show || actions.Count>0 || requestedAt!=0)return;
         DrawPlan();
     }
@@ -268,21 +279,18 @@ public sealed partial class Poe2InventoryCore:PCore<InventorySettings>
         try
         {
             if(!draw)return;
-            ImGui.TextColored(Muted,status);
+            ImGui.TextColored(Muted,scan.Text);
             ImGui.Separator();
             if(actions.Count>0)return;
-            if(status.Contains("free cells"))
-            {
-                DrawLayoutOptions();
-            }
-            if(plan==null && status.Contains("free cells"))
+            if (scan.Ready) DrawLayoutOptions();
+            if(plan==null && scan.Ready)
             {
                 Grid("Current",items,null,null);
                 DrawLocks();
             }
             if(plan==null)
             {
-                if(status.Contains("free cells"))ImGui.TextWrapped("No room for this layout. Try Compact or unlock items.");
+                if(scan.Ready)ImGui.TextWrapped("No room for this layout. Try Compact or unlock items.");
                 return;
             }
             if(smallOnly)ImGui.TextUnformatted("Limited space: grouping 1x1 items only");

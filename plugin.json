@@ -1,6 +1,6 @@
 {
   "name": "Poe2Inventory",
-  "version": "0.9.3",
+  "version": "0.9.4",
   "repository": "https://github.com/misternay/Poe2Inventory",
   "gameHelper": {
     "min": "3.1.0"
