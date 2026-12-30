@@ -69,12 +69,13 @@ public sealed partial class Poe2InventoryCore
         var right=ActivePanel;
         var candidates=new List<(nint Address,Vector2 Origin,Vector2 Size)>();
         var tiles=new Dictionary<long,Vector2>();
+        var itemsById = items.ToDictionary(item => item.Id);
         foreach(var address in VisibleNodes())
         {
             if(!PluginUiElementReflection.TryGetAbsoluteRect(address,out var pos,out var size))continue;
             if(size.X>180 && Math.Abs(size.X/width-size.Y/height)<size.X/240 && pos.X>=right.Position.X-5)
                 candidates.Add((address,pos,size));
-            if(Read(address+1248,out nint entity) && items.Any(i=>i.Id==entity) && size.X>10 && size.Y>10)
+            if(size.X>10 && size.Y>10 && Read(address+1248,out nint entity) && itemsById.ContainsKey(entity))
                 tiles.TryAdd(entity,pos+size/2);
         }
         if(stash && tiles.Count!=items.Count)
@@ -105,7 +106,7 @@ public sealed partial class Poe2InventoryCore
         {
             var cell=candidate.Size/new Vector2(width,height);
             if(tiles.Count==0 || tiles.Any(pair=>{
-                var item=items.Single(i=>i.Id==pair.Key);
+                var item = itemsById[pair.Key];
                 var center=candidate.Origin+cell*new Vector2(item.X+item.W*.5f,item.Y+item.H*.5f);
                 return Vector2.Distance(center,pair.Value)>cell.X*.16f;
             }))continue;

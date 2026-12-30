@@ -2,15 +2,21 @@ namespace Poe2Inventory;
 
 public record Piece(long Id,string Path,int X,int Y,int W,int H)
 {
+    private static readonly HashSet<string> ItemGroups = new(StringComparer.OrdinalIgnoreCase)
+    {
+        "Currency", "Gems", "SkillGems", "SupportGems", "Jewels", "Maps", "Waystones", "Flasks", "Charms",
+        "Rings", "Amulets", "Belts", "Quivers", "Weapons", "Helmets", "Boots", "Gloves", "BodyArmours",
+        "Shields", "Armours", "Runes", "Essences", "Fragments", "QuestItems"
+    };
+
     public string Group => Classify(Path);
     public static string Classify(string path)
     {
         var parts=path.Split('/');
-        string[] groups=["Currency","Gems","SkillGems","SupportGems","Jewels","Maps","Waystones","Flasks","Charms","Rings","Amulets","Belts","Quivers","Weapons","Helmets","Boots","Gloves","BodyArmours","Shields","Armours","Runes","Essences","Fragments","QuestItems"];
         foreach(var part in parts.Skip(2))
         {
             if(part=="Armours")continue;
-            if(groups.Contains(part,StringComparer.OrdinalIgnoreCase))
+            if(ItemGroups.Contains(part))
                 return part switch {"SkillGems" or "SupportGems"=>"Gems","Maps"=>"Waystones",_=>part};
         }
         return parts.Length>3?parts[2]:"Other";

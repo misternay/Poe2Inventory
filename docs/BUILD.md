@@ -10,7 +10,7 @@ dotnet build -c Release -p:SkipInstall=true
 dotnet run --project tests/Tests.csproj -c Release
 ```
 
-`Planner.cs` handles grouping and move routes. `AutoSort.cs` verifies the live board and cursor before each click. `SortOverlay.cs` maps the visible UI to inventory and stash coordinates. When changing sort behavior, test inventory and stash in GameHelper and verify that changing tabs or pressing Esc stops the sort.
+`Planning/Planner.cs` handles grouping and move routes. `Game/InventoryReader.cs` reads inventory and stash snapshots, and `Game/AutoSort.cs` verifies the live board and cursor before each click. The `UI/` folder contains the planner view, layout controls and overlay. When changing sort behavior, test inventory and stash in GameHelper and verify that changing tabs or pressing Esc stops the sort.
 
 ## Automated releases
 

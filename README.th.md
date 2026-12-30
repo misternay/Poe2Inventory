@@ -1,6 +1,6 @@
 # Poe2Inventory
 
-[ดาวน์โหลด v0.9.4](https://github.com/misternay/Poe2Inventory/releases/download/v0.9.4/Poe2Inventory-v0.9.4.zip) · [English](README.md) · [MIT License](LICENSE)
+[ดาวน์โหลด v0.9.5](https://github.com/misternay/Poe2Inventory/releases/download/v0.9.5/Poe2Inventory-v0.9.5.zip) · [English](README.md) · [MIT License](LICENSE)
 
 จัดของตามประเภทในกระเป๋าและคลังของ Path of Exile 2 เลือกมุมเริ่มจัด ล็อกของที่อยากเก็บไว้ที่เดิม และดูตัวอย่างก่อนย้ายได้
 
