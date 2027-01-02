@@ -1,9 +1,9 @@
 {
   "name": "Poe2Inventory",
-  "version": "0.9.5",
+  "version": "0.9.6",
   "repository": "https://github.com/misternay/Poe2Inventory",
   "gameHelper": {
     "min": "3.1.0"
   },
-  "description": "Preview and sort inventory, regular and Quad stash items. Sorting moves and clicks the mouse."
+  "description": "Preview and sort inventory, regular, Quad, and Merchant's Tabs. Sorting moves and clicks the mouse."
 }

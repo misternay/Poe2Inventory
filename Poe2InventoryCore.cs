@@ -11,6 +11,7 @@ public sealed partial class Poe2InventoryCore:PCore<InventorySettings>
     private static readonly string PluginVersion = typeof(Poe2InventoryCore).Assembly.GetName().Version!.ToString(3);
     private bool show=false;
     private bool stash;
+    private bool merchantTab;
     private bool showTarget;
     private nint activeList;
     private readonly HashSet<long> bagLocks=[];
@@ -19,10 +20,11 @@ public sealed partial class Poe2InventoryCore:PCore<InventorySettings>
     private void SelectPanel()
     {
         var ui=Core.States.InGameStateObject.GameUi;
-        bool left=ui.LeftPanel.IsVisible && ui.RightPanel.IsVisible;
+        bool left=ui.LeftPanel.IsVisible;
         if(left==stash)return;
         if(actions.Count>0 || requestedAt!=0)Stop("Panel changed");
         stash=left;
+        merchantTab=false;
         showTarget=false;
         activeList=0;
         scan = new("Updating");
@@ -42,6 +44,7 @@ public sealed partial class Poe2InventoryCore:PCore<InventorySettings>
     private long holdUntil;
     private Move? heldStep;
     private int remaining;
+    private int merchantBlocked;
     private bool smallOnly;
     private void Replan()
     {
@@ -49,7 +52,16 @@ public sealed partial class Poe2InventoryCore:PCore<InventorySettings>
         plan=mode==LayoutMode.Compact
             ? Planner.Pack(items,width,height,locked,priority,columns,value=>smallOnly=value)
             : Planner.ByType(items,width,height,locked,priority,mode,rightEdge,bottomEdge,columns);
-        next=plan==null?null:Planner.Next(items,plan,width,height);
+        merchantBlocked=0;
+        if(merchantTab && plan!=null)
+        {
+            var target=plan;
+            var direct=Planner.Route(items,target,width,height,directOnly:true)!;
+            plan=direct.LastOrDefault()?.After??items;
+            var reachable=plan.ToHashSet();
+            merchantBlocked=target.Count(item=>!reachable.Contains(item));
+        }
+        next=plan==null?null:Planner.Next(items,plan,width,height,directOnly:merchantTab);
         heldStep=next;
         holdUntil=Environment.TickCount64+5000;
         remaining = 0;
@@ -100,7 +112,7 @@ public sealed partial class Poe2InventoryCore:PCore<InventorySettings>
         catch(Exception error){Stop("UI error: "+error.GetType().Name);}
         finally
         {
-            string diagnostic=$"v{PluginVersion} | stash={stash} {(stash?stashInfo:"")} | {scan.Text} | locked={locked.Count} | {message} | pending={requestedAt!=0} | queue={actions.Count}";
+            string diagnostic=$"v{PluginVersion} | stash={stash} {(stash?stashInfo:"")} | {scan.Text} | locked={locked.Count} | {message} | pending={requestedAt!=0} | queue={actions.Count} | merchant={merchantTab && scan.Ready} | blocked={merchantBlocked} | warning={merchantWarningVisible}";
             if(previous!=diagnostic)
             {
                 previous=diagnostic;
@@ -112,14 +124,17 @@ public sealed partial class Poe2InventoryCore:PCore<InventorySettings>
     }
     private void DrawFrame()
     {
+        merchantWarningVisible=false;
         if(actions.Count==0 && requestedAt==0)GameActive();
-        if(Core.States.InGameStateObject.GameUi.Address!=0)SelectPanel();
+        var ui=Core.States.InGameStateObject.GameUi;
+        if(ui.Address!=0)SelectPanel();
         try{TickSort();}
         catch(Exception e){Stop("Stopped: "+e.GetType().Name);}
         if(!PlannerHasFocus())return;
-        if(Core.States.InGameStateObject.GameUi.Address==0)return;
+        if(ui.Address==0)return;
 
-        if(!show && !PanelOpen())return;
+        // The Shop can stay open after the player closes the right-side inventory.
+        if(!show && !PanelOpen() && !(stash && !ui.IsPauseMenuOpen))return;
         if(actions.Count==0 && requestedAt==0 && Environment.TickCount64>=refresh)
         {
             if(!stash || refresh==0){plan=null;next=null;scan = new("Updating");}
@@ -128,6 +143,7 @@ public sealed partial class Poe2InventoryCore:PCore<InventorySettings>
             catch(Exception e){scan = new("Inventory unavailable: " + e.GetType().Name);}
         }
         if(!scan.Ready)plan=null;
+        if(stash && !ui.RightPanel.IsVisible && !(merchantTab && scan.Ready))return;
         if(!stash || scan.Ready || actions.Count>0)DrawSortButton();
         else if(PanelOpen())
             ImGui.GetForegroundDrawList().AddText(ActivePanel.Position+new Vector2(16,54),0xff80dbff,scan.Text);

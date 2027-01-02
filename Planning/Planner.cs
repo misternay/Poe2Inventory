@@ -113,13 +113,14 @@ public static class Planner
         return result;
     }
 
-    public static List<ActionStep>? Route(List<Piece> items,List<Piece> plan,int width,int height)
+    // Merchant listings relock after placement, so a direct route returns only the reachable prefix.
+    public static List<ActionStep>? Route(List<Piece> items,List<Piece> plan,int width,int height,bool directOnly=false)
     {
         var board=items.ToList();
         var steps=new List<ActionStep>();
         for(int i=0;i<Math.Max(180,items.Count*3);i++)
         {
-            var m=Planner.Next(board,plan,width,height);
+            var m=Planner.Next(board,plan,width,height,directOnly);
             if(m==null)break;
             var move=m.Value;
             board.Remove(move.From);
@@ -138,7 +139,7 @@ public static class Planner
                 steps.Add(new(landing,null,board.ToList()));
             }
         }
-        return plan.All(board.Contains)?steps:null;
+        return directOnly || plan.All(board.Contains)?steps:null;
     }
 
     private static List<Piece>? Arrange(List<Piece> items,int width,int height,HashSet<long> locked,string priority,bool columns)
@@ -180,7 +181,7 @@ public static class Planner
         }
         return result;
     }
-    public static Move? Next(List<Piece> items,List<Piece> plan,int width,int height)
+    public static Move? Next(List<Piece> items,List<Piece> plan,int width,int height,bool directOnly=false)
     {
         var cells=Cells(items,width,height);
         bool Free(Piece p)
@@ -194,7 +195,7 @@ public static class Planner
         var moves=plan.Select(to=>(From:byId[to.Id],To:to)).Where(m=>!m.From.Same(m.To)).ToList();
         foreach(var m in moves)
             if(Free(m.To))return new Move(m.From,m.To);
-        if(moves.Count==0)return null;
+        if(directOnly || moves.Count==0)return null;
         if(moves.All(m=>m.From.W==1 && m.From.H==1))
         {
             int empty=Array.IndexOf(cells,null);

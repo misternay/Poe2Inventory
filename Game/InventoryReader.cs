@@ -18,8 +18,9 @@ public sealed partial class Poe2InventoryCore
     private GameHelper.RemoteObjects.UiElement.UiElementBase ActivePanel =>
         stash?Core.States.InGameStateObject.GameUi.LeftPanel:Core.States.InGameStateObject.GameUi.RightPanel;
     private string stashInfo="";
-    private InventoryStruct? ActiveBag()
+    private InventoryStruct? ActiveBag(out bool merchant)
     {
+        merchant=false;
         if(!stash)return MainBag();
         // During a sort only the tab verified at startup is eligible.
         if(actions.Count>0)
@@ -29,7 +30,7 @@ public sealed partial class Poe2InventoryCore
                     current.TotalBoxes.X==width && current.TotalBoxes.Y==height)return current;
             return null;
         }
-        var candidates=new Dictionary<nint,InventoryStruct>();
+        var candidates=new Dictionary<nint,(InventoryStruct Bag,int Id)>();
         var sizes=new HashSet<string>();
         foreach(var row in InventoryRows())
         {
@@ -37,13 +38,13 @@ public sealed partial class Poe2InventoryCore
             var size=bag.TotalBoxes;
             if(size.X>=10 && size.Y>=10)sizes.Add($"{size.X}x{size.Y}");
             if(!Planner.IsStash(size.X,size.Y) || bag.ItemList.TotalElements(8)!=size.X*size.Y || bag.ItemList.First==0)continue;
-            candidates.TryAdd(bag.ItemList.First,bag);
+            candidates.TryAdd(bag.ItemList.First,(bag,row.InventoryId));
         }
         stashInfo=$"stash candidates={candidates.Count}, grids={string.Join(",",sizes)}";
         if(candidates.Count==0)return null;
         var visible=VisibleItemAddresses();
         InventoryStruct? match=null;
-        foreach(var bag in candidates.Values)
+        foreach(var (bag,id) in candidates.Values)
         {
             var found=new HashSet<nint>();
             bool valid=true;
@@ -58,6 +59,8 @@ public sealed partial class Poe2InventoryCore
             if(!valid || found.Count==0)continue;
             if(match!=null){stashInfo+=" ambiguous";return null;}
             match=bag;
+            // Ange's Shop tabs use the high bit in the server inventory ID.
+            merchant=id<0;
         }
         return match;
     }
@@ -88,7 +91,9 @@ public sealed partial class Poe2InventoryCore
     }
     private ScanResult Scan()
     {
-        if(ActiveBag() is not {} bag)return new(stash ? "Waiting for visible normal or quad stash" : "Waiting for main inventory");
+        if(ActiveBag(out bool merchant) is not {} bag)
+            return new(stash ? "Waiting for visible stash or Merchant's Tab" : "Waiting for main inventory");
+        merchantTab=merchant;
         if(stash && !Planner.IsStash(bag.TotalBoxes.X,bag.TotalBoxes.Y))
             return new($"Unsupported stash {bag.TotalBoxes.X} x {bag.TotalBoxes.Y}");
         if(activeList!=bag.ItemList.First)

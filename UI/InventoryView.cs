@@ -17,7 +17,8 @@ public sealed partial class Poe2InventoryCore
             :(display.X-paneWidth)/2;
         ImGui.SetNextWindowPos(new Vector2(Math.Clamp(left,6,Math.Max(6,display.X-paneWidth-6)),24),ImGuiCond.Appearing);
         ImGui.SetNextWindowSizeConstraints(new Vector2(paneWidth,0),new Vector2(paneWidth,Math.Max(180,display.Y-48)));
-        bool draw=ImGui.Begin(ContainerName+"   /   Group by type###Poe2Inventory",ref show,ImGuiWindowFlags.AlwaysAutoResize);
+        string container=merchantTab && scan.Ready?"Merchant's Tab":ContainerName;
+        bool draw=ImGui.Begin(container+"   /   Group by type###Poe2Inventory",ref show,ImGuiWindowFlags.AlwaysAutoResize);
         try
         {
             if(!draw)return;
@@ -36,6 +37,8 @@ public sealed partial class Poe2InventoryCore
                 return;
             }
             if(smallOnly)ImGui.TextUnformatted("Limited space: grouping 1x1 items only");
+            if(merchantBlocked>0)
+                ImGui.TextWrapped($"{merchantBlocked} listings cannot reach this layout in one move and will stay in place.");
             var move=next;
             if(move is {} step)
             {
@@ -43,7 +46,7 @@ public sealed partial class Poe2InventoryCore
                 ImGui.SameLine();
                 ImGui.TextColored(new(.45f,.94f,.62f,1),$"->   {step.To.Cell}"+(step.Buffer?"  (temporary)":""));
             }
-            else ImGui.TextUnformatted(remaining==0?"Grouped":"Make space for the next move.");
+            else ImGui.TextUnformatted(merchantBlocked>0?"No direct moves for this layout.":remaining==0?"Grouped":"Make space for the next move.");
             if(move?.ReturnTo is {} landing)
                 ImGui.TextColored(new(.56f,.8f,1,1),$"Swap: place displaced {landing.Group} at {landing.Cell}");
             ImGui.ProgressBar(items.Count==0?1f:1f-(float)remaining/items.Count,new Vector2(-1,ImGui.GetTextLineHeight()+6),

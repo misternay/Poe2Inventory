@@ -64,6 +64,45 @@ public sealed partial class Poe2InventoryCore
             for(int col=-1;col<=1;col+=2)
                 ImGui.GetWindowDrawList().AddCircleFilled(center+new Vector2(col*3,row*6),1.5f,color);
     }
+    private List<Piece>? merchantPlanToConfirm;
+    private bool merchantWarningVisible;
+
+    private void RequestSort(bool confirmedMerchant)
+    {
+        merchantSortConfirmed=confirmedMerchant;
+        requestedAt=Environment.TickCount64;
+        focusAttempt=0;
+        message="Returning focus to PoE2...";
+        RestoreGame(requestedAt);
+    }
+
+    private void DrawMerchantSortConfirmation()
+    {
+        if(!ImGui.BeginPopup("##MerchantSortConfirmation"))return;
+        try
+        {
+            if(!merchantTab || !scan.Ready || plan==null || plan!=merchantPlanToConfirm || remaining==0)
+            {
+                ImGui.CloseCurrentPopup();
+                return;
+            }
+            merchantWarningVisible=true;
+            ImGui.TextUnformatted("Sort Merchant's Tab?");
+            ImGui.TextUnformatted(remaining==1?"1 listing will move.":$"{remaining} listings will move.");
+            ImGui.PushTextWrapPos(ImGui.GetCursorPosX()+ImGui.GetFontSize()*26);
+            ImGui.TextWrapped("Moving listed items restarts their trade lock. You won't be able to change their prices or remove them until the lock expires.");
+            ImGui.PopTextWrapPos();
+            if(ImGui.Button("Cancel"))ImGui.CloseCurrentPopup();
+            ImGui.SameLine();
+            if(ImGui.Button("Sort anyway"))
+            {
+                ImGui.CloseCurrentPopup();
+                RequestSort(true);
+            }
+        }
+        finally{ImGui.EndPopup();}
+    }
+
     private void Toolbar(Vector2 anchor,bool busy)
     {
         PushTheme(5);
@@ -112,15 +151,18 @@ public sealed partial class Poe2InventoryCore
                 ImGui.SameLine();
             }
             ImGui.BeginDisabled(plan==null || items.Count==0 || remaining==0);
-            bool pressed=Choice(stash?(width==24?"Sort quad":"Sort stash"):"Sort",true,primary);
+            bool pressed=Choice(merchantTab?"Sort shop":stash?(width==24?"Sort quad":"Sort stash"):"Sort",true,primary);
             ImGui.EndDisabled();
             if(pressed)
             {
-                requestedAt=Environment.TickCount64;
-                focusAttempt=0;
-                message="Returning focus to PoE2...";
-                RestoreGame(requestedAt);
+                if(merchantTab)
+                {
+                    merchantPlanToConfirm=plan;
+                    ImGui.OpenPopup("##MerchantSortConfirmation");
+                }
+                else RequestSort(false);
             }
+            DrawMerchantSortConfirmation();
             if(stash)
             {
                 ImGui.SameLine();
@@ -133,7 +175,8 @@ public sealed partial class Poe2InventoryCore
         }
         finally{ImGui.End();PopTheme();}
         string note=plan==null && items.Count>0?"No room. Choose another layout.":message;
-        if(note=="" && plan!=null && remaining==0)note=items.Count==0?"Empty":"Grouped";
+        if(note=="" && plan!=null && remaining==0)
+            note=merchantBlocked>0?"No direct moves. Try another layout.":items.Count==0?"Empty":"Grouped";
         if(note=="" || requestedAt!=0)return;
         var size=ImGui.CalcTextSize(note)+new Vector2(18,10);
         var pos=new Vector2(Math.Clamp(stash?x:x+barWidth-size.X,4,Math.Max(4,screen.X-size.X-4)),y>=size.Y+5?y-size.Y-3:y+ImGui.GetFrameHeight()+13);

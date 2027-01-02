@@ -28,10 +28,12 @@ public sealed partial class Poe2InventoryCore
     private List<Piece> expected=[];
     private Piece? held;
     private bool aiming;
+    private bool merchantSortConfirmed;
     private bool PanelOpen()
     {
         var ui=Core.States.InGameStateObject.GameUi;
-        return ui.RightPanel.IsVisible && ui.LeftPanel.IsVisible==stash && !ui.IsPauseMenuOpen;
+        return ui.LeftPanel.IsVisible==stash && (ui.RightPanel.IsVisible || (stash && merchantTab)) &&
+            !ui.IsPauseMenuOpen;
     }
     private void Stop(string reason)
     {
@@ -84,7 +86,7 @@ public sealed partial class Poe2InventoryCore
     private bool BoardMatches(List<Piece> board,Piece? cursor)
     {
         mismatch="Main inventory unreadable";
-        if(ActiveBag() is not {} bag || bag.ItemList.First!=activeList || bag.TotalBoxes.X!=width || bag.TotalBoxes.Y!=height ||
+        if(ActiveBag(out _) is not {} bag || bag.ItemList.First!=activeList || bag.TotalBoxes.X!=width || bag.TotalBoxes.Y!=height ||
             bag.ItemList.TotalElements(8)!=width*height)return false;
         long replacement=0;
         long landingAddress=0;
@@ -152,6 +154,11 @@ public sealed partial class Poe2InventoryCore
             message = scan.Text;
             return;
         }
+        if(stash && merchantTab!=merchantSortConfirmed)
+        {
+            message="Tab changed. Review the sort again.";
+            return;
+        }
         if(remaining==0 && plan!=null){message="Already grouped";return;}
         if(stash || calibration!=2 || bounds!=Core.Process.WindowArea)
         {
@@ -163,8 +170,9 @@ public sealed partial class Poe2InventoryCore
         if(MainBag(InventoryName.Cursor1)==null){message="Cursor inventory unavailable";return;}
         if(!PanelOpen() || (stash?!Planner.IsStash(width,height):width!=12 || height!=5) || plan==null || !BoardMatches(items,null))
         {message="Open inventory only and empty your cursor";return;}
-        var steps=Planner.Route(items,plan,width,height);
-        if(steps==null){message="No complete route. Make space first.";return;}
+        var steps=Planner.Route(items,plan,width,height,directOnly:merchantTab);
+        if(steps==null || (merchantTab && steps.Count!=remaining*2))
+        {message="No complete route. Make space first.";return;}
         if(steps.Count==0){message="Already grouped";return;}
         addresses.Clear();
         justPlaced=null;

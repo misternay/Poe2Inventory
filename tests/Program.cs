@@ -86,3 +86,23 @@ foreach(bool vertical in new[]{true,false})
 }
 if(Planner.ByType(full,2,1,[],"",LayoutMode.Rows,false,false,false)!=null)throw new Exception("No space");
 Console.WriteLine("24 corner, edge and lock combinations plus no-space case passed");
+
+List<Piece> merchant =
+[
+    new(1,"Metadata/Items/Rings/A",0,0,1,1),
+    new(2,"Metadata/Items/Rings/B",1,0,1,1),
+    new(3,"Metadata/Items/Belts/A",2,0,2,1),
+    new(4,"Metadata/Items/Rings/C",4,0,1,1)
+];
+List<Piece> merchantTarget =
+[
+    merchant[0] with { X=1 }, merchant[1] with { X=0 },
+    merchant[2] with { X=4 }, merchant[3] with { X=6 }
+];
+var directRoute=Planner.Route(merchant,merchantTarget,12,12,directOnly:true)!;
+if(directRoute.Count!=4 ||
+    !directRoute.Select(step=>step.Tile!.Id).SequenceEqual(new long[]{4,4,3,3}) ||
+    !merchant.Take(2).All(directRoute[^1].After.Contains) ||
+    !merchantTarget.Skip(2).All(directRoute[^1].After.Contains))
+    throw new Exception("Merchant sort must leave blocked listings and only move each reachable listing once.");
+Console.WriteLine("Merchant direct moves and blocked swap passed");

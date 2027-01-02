@@ -1,6 +1,6 @@
 # Poe2Inventory
 
-[Download v0.9.5](https://github.com/misternay/Poe2Inventory/releases/download/v0.9.5/Poe2Inventory-v0.9.5.zip) · [คู่มือภาษาไทย](README.th.md) · [Releases and checksums](https://github.com/misternay/Poe2Inventory/releases) · [MIT License](LICENSE)
+[Download v0.9.6](https://github.com/misternay/Poe2Inventory/releases/download/v0.9.6/Poe2Inventory-v0.9.6.zip) · [คู่มือภาษาไทย](README.th.md) · [Releases and checksums](https://github.com/misternay/Poe2Inventory/releases) · [MIT License](LICENSE)
 
 Preview and sort your Path of Exile 2 inventory or stash by item type. Pin items in place and choose where each group starts.
 
@@ -23,14 +23,17 @@ Open **Settings → Plugins → Add from GitHub** and paste https://github.com/m
 | Inventory | 12 × 5 | Upper right |
 | Regular stash | 12 × 12 | Upper left |
 | Quad stash | 24 × 24 | Upper left |
+| Merchant's Tab (Ange → Manage Shop → Shop, v0.9.6+) | 12 × 12 | Upper left |
 
-Specialized tabs are unsupported. Drag the stash toolbar by its grip. Right-click the grip to reset. Regular and Quad positions are saved separately.
+Other specialized tabs are unsupported. Drag the stash toolbar by its grip. Right-click the grip to reset. Regular and Quad positions are saved separately.
+
+In a Merchant's Tab, **Sort shop** asks for confirmation before moving listings. Moving a listing restarts its trade lock, so you temporarily cannot change its price or remove it. The planner moves each listing straight to its destination and leaves blocked listings in place. In our in-game test, the moved item's asking price stayed the same.
 
 ## Try Split Columns
 
 1. Open **Plan**. Select **Split Columns**, the first type and starting corners.
 2. Click items in **Current** to lock or unlock them. Check **Target** before starting.
-3. Use **Sort**, **Sort stash** or **Sort quad** for the open grid.
+3. Use **Sort**, **Sort stash**, **Sort quad** or **Sort shop** for the open grid.
 
 Example with two groups of single-cell items starting at opposite edges. Dots are empty cells.
 

@@ -1,6 +1,6 @@
 # Poe2Inventory
 
-[ดาวน์โหลด v0.9.5](https://github.com/misternay/Poe2Inventory/releases/download/v0.9.5/Poe2Inventory-v0.9.5.zip) · [English](README.md) · [MIT License](LICENSE)
+[ดาวน์โหลด v0.9.6](https://github.com/misternay/Poe2Inventory/releases/download/v0.9.6/Poe2Inventory-v0.9.6.zip) · [English](README.md) · [MIT License](LICENSE)
 
 จัดของตามประเภทในกระเป๋าและคลังของ Path of Exile 2 เลือกมุมเริ่มจัด ล็อกของที่อยากเก็บไว้ที่เดิม และดูตัวอย่างก่อนย้ายได้
 
@@ -18,7 +18,9 @@
 2. แตก ZIP ลงในโฟลเดอร์ Plugins ของ GameHelper ให้ได้ `Plugins/Poe2Inventory/Poe2Inventory.dll`
 3. Reload plugins หรือเปิด GameHelper ใหม่ แล้วเปิดใช้งาน **Poe2Inventory**
 
-แถบเครื่องมืออยู่ขวาบนของ Inventory (12×5) และซ้ายบนของ Stash ปกติ (12×12) กับ Quad (24×24) ยังไม่รองรับแท็บเฉพาะทาง
+แถบเครื่องมืออยู่ขวาบนของ Inventory (12×5) และซ้ายบนของ Stash ปกติ (12×12), Quad (24×24) และ Merchant’s Tab (12×12 ตั้งแต่ v0.9.6) ที่ **Ange → Manage Shop → Shop** แท็บเฉพาะทางอื่นยังไม่รองรับ
+
+ใน Merchant’s Tab ปุ่ม **Sort shop** จะขอให้ยืนยันก่อนย้ายของที่ลงขาย การย้ายจะเริ่มล็อกการขายใหม่ ระหว่างนั้นจะแก้ราคาหรือเอาของออกไม่ได้ชั่วคราว ระบบจะย้ายของตรงไปยังช่องปลายทางและเว้นชิ้นที่ยังย้ายไม่ได้ จากการทดสอบในเกม ไอเท็มที่ย้ายยังมีราคาขายเดิม
 
 ลากที่จับบนแถบ Stash เพื่อย้ายตำแหน่ง คลิกขวาที่จับเพื่อคืนค่าเดิม ระบบจำตำแหน่งของแท็บปกติและ Quad แยกกัน
 
@@ -26,7 +28,7 @@
 
 1. เปิด **Plan** เลือก **Split Columns** แล้วเลือกประเภทแรกและมุมเริ่มจัด
 2. คลิกของใน **Current** เพื่อล็อกหรือปลดล็อก ตรวจผลใน **Target**
-3. กด **Sort**, **Sort stash** หรือ **Sort quad** ตามช่องที่เปิดอยู่
+3. กด **Sort**, **Sort stash**, **Sort quad** หรือ **Sort shop** ตามช่องที่เปิดอยู่
 
 ตัวอย่างของสองกลุ่ม A และ B เริ่มจัดจากขอบซ้ายและขวา จุดคือช่องว่าง
 
